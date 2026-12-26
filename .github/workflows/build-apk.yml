@@ -26,7 +26,8 @@ jobs:
         uses: reactivecircus/android-emulator-runner@v2
         with:
           api-level: 34
-          script: |
+          arch: x86_64
+          target: google_apisscript: |
             APK=$(find . -name "*.apk" | head -1); echo "APK: $APK"; adb install -r "$APK"; adb logcat -c; adb shell am start -n com.aistudio.pathivara.khtpzx/com.example.MainActivity; sleep 8; echo "=== PID ==="; adb shell pidof com.aistudio.pathivara.khtpzx || echo "APP BANDHA BHAYO - CRASH"; echo "=== ERROR LOG ==="; adb logcat -d | grep -A 30 "FATAL EXCEPTION" || adb logcat -d *:E | tail -100
 
       - name: Upload APK

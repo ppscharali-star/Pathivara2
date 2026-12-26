@@ -21,6 +21,11 @@ jobs:
 
       - name: Build Debug APK
         run: gradle assembleDebug --stacktrace
+      - name: Enable KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
 
       - name: Test app on emulator
         uses: reactivecircus/android-emulator-runner@v2
@@ -28,7 +33,7 @@ jobs:
           api-level: 34
           arch: x86_64
           target: google_apis
-          script: |
+          emulator-options: -no-snapshot-save -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim       script: |
             APK=$(find . -name "*.apk" | head -1); echo "APK: $APK"; adb install -r "$APK"; adb logcat -c; adb shell am start -n com.aistudio.pathivara.khtpzx/com.example.MainActivity; sleep 8; echo "=== PID ==="; adb shell pidof com.aistudio.pathivara.khtpzx || echo "APP BANDHA BHAYO - CRASH"; echo "=== ERROR LOG ==="; adb logcat -d | grep -A 30 "FATAL EXCEPTION" || adb logcat -d *:E | tail -100
 
       - name: Upload APK
